@@ -22,10 +22,12 @@ class DataDownloader:
         """
 
         if folder_path is None:
-            self.file_path = data_folder / "json" / file_name
+            self.folder_path = data_folder / "json"
         else:
-            self.file_path = folder_path / file_name
-        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+            self.folder_path = folder_path
+        self.file_path = self.folder_path / file_name
+
+        self.folder_path.mkdir(parents=True, exist_ok=True)
 
         self.download(file_url=file_url)
 
@@ -39,8 +41,7 @@ class DataDownloader:
 
         if not self.file_path.is_file():
             gdown.download(url=file_url,
-                           output=str(self.file_path),
-                           quiet=False)
+                           output=str(self.file_path))
 
     def unzip(self):
         """
@@ -49,7 +50,7 @@ class DataDownloader:
 
         if self.file_path.suffix == ".zip" and self.file_path.is_file():
             with zipfile.ZipFile(self.file_path, mode="r") as zip_ref:
-                zip_ref.extractall(data_folder)
+                zip_ref.extractall(self.folder_path)
 
             # Force Python to release open file handles left by gdown
             gc.collect()
